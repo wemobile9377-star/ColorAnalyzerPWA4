@@ -1,0 +1,39 @@
+{
+  "name": "Color Intensity Analyzer Pro",
+  "short_name": "ColorAnalyzer",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7d24f",
+  "theme_color": "#7f1d1d",
+  "orientation": "portrait-primary",
+
+  "icons": [
+    {
+      "src": "icons/icon-192-v2.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512-v2.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+
+  "screenshots": [
+    {
+      "src": "screens/screen1.png",
+      "sizes": "1920x1080",
+      "type": "image/png",
+      "form_factor": "wide"
+    },
+    {
+      "src": "screens/screen2.png",
+      "sizes": "858x1907",
+      "type": "image/png"
+    }
+  ]
+}

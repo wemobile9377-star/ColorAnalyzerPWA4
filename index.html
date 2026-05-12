@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Color Intensity Analyzer Pro</title>
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#7f1d1d">
+
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+<!-- XLSX -->
+<script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+
+<style>
+
+:root{
+
+    /* SOFT RAINBOW MODERN THEME */
+
+    --bg1:#fef3c7;
+    --bg2:#e0f2fe;
+    --bg3:#ede9fe;
+
+    --card:#ffffff;
+
+    --text:#1f2937;
+    --muted:#6b7280;
+
+    --line:rgba(99,102,241,0.15);
+
+    --shadow:0 10px 30px rgba(0,0,0,0.08);
+
+    /* rainbow accents (soft) */
+    --r1:#fca5a5; /* red pastel */
+    --r2:#fdba74; /* orange */
+    --r3:#fde68a; /* yellow */
+    --r4:#86efac; /* green */
+    --r5:#93c5fd; /* blue */
+    --r6:#c4b5fd; /* purple */
+    --r7:#f9a8d4; /* pink */
+}
+
+*{
+    box-sizing:border-box;
+}
+
+body{
+    margin:0;
+    font-family: Inter, system-ui, Arial;
+
+    background: linear-gradient(
+        135deg,
+        var(--bg1),
+        var(--bg2),
+        var(--bg3)
+    );
+
+    color:var(--text);
+}
+
+/* TOP BAR */
+
+.topbar{
+
+    width:100%;
+    height:48px;
+
+   background:#ffffff;
+border-bottom:1px solid var(--line);
+
+    box-shadow:
+    0 1px 2px rgba(0,0,0,0.03);
+
+    margin-bottom:12px;
+}
+
+/* TITLE */
+
+h2{
+
+    text-align:center;
+
+    margin:8px 0 22px;
+
+    font-size:30px;
+
+    font-weight:800;
+
+    color:#5b1600;
+
+    text-shadow:
+    0 2px 6px rgba(255,255,255,0.35);
+}
+
+/* DASHBOARD */
+
+.dashboard{
+
+    display:flex;
+
+    justify-content:center;
+
+    flex-wrap:wrap;
+
+    gap:14px;
+
+    margin-bottom:18px;
+}
+
+.card{
+    background: var(--card);
+    border-radius:18px;
+    padding:15px 18px;
+
+    border:2px solid transparent;
+
+    background-image:
+    linear-gradient(#fff,#fff),
+    linear-gradient(135deg,
+        var(--r1),
+        var(--r4),
+        var(--r5),
+        var(--r6)
+    );
+
+    background-origin: border-box;
+    background-clip: padding-box, border-box;
+
+    box-shadow: var(--shadow);
+
+    transition:0.25s;
+}
+
+.card:hover{
+
+    transform:
+    translateY(-3px);
+
+    box-shadow:
+    0 12px 30px rgba(127,29,29,0.20);
+}
+
+.card-title{
+
+    font-size:13px;
+
+    color:#0f172a;
+text-shadow:none;
+
+    margin-bottom:7px;
+
+    font-weight:700;
+}
+
+.card-value{
+
+    font-size:24px;
+
+    font-weight:800;
+
+    color:#5b1600;
+}
+
+/* LIVE COLOR */
+
+#liveColor{
+    border:2px solid rgba(255,255,255,0.8);
+    box-shadow:0 8px 20px rgba(0,0,0,0.12);
+}
+
+/* RGB */
+
+.rgb-live{
+
+    display:flex;
+
+    gap:8px;
+
+    margin-top:10px;
+
+    justify-content:center;
+
+    font-size:12px;
+}
+
+.rgb-item{
+
+    background:
+    rgba(255,255,255,0.55);
+
+    padding:5px 9px;
+
+    border-radius:10px;
+
+    color:#6b2100;
+
+    font-weight:600;
+}
+
+/* BUTTON */
+
+.btn{
+
+    padding:12px 18px;
+
+    margin:6px;
+
+    border:none;
+
+    border-radius:14px;
+
+    cursor:pointer;
+
+    font-weight:700;
+
+    color:white;
+
+    transition:0.25s;
+
+    min-width:125px;
+
+    box-shadow:
+    0 8px 20px rgba(0,0,0,0.18);
+}
+
+.btn:hover{
+
+    transform:
+    translateY(-2px)
+    scale(1.02);
+}
+
+.btn:active{
+
+    transform:scale(.98);
+}
+
+.capture{
+    background: linear-gradient(135deg,
+        var(--r5),
+        var(--r6)
+    );
+}
+
+.export{
+    background: linear-gradient(135deg,
+        var(--r4),
+        var(--r5)
+    );
+}
+
+.reset{
+    background: linear-gradient(135deg,
+        var(--r1),
+        var(--r2)
+    );
+}
+
+/* VIDEO */
+
+.video-wrap{
+
+    position:relative;
+
+    display:flex;
+
+    justify-content:center;
+}
+
+video{
+
+    width:100%;
+
+    max-width:390px;
+
+    border-radius:24px;
+
+    border:3px solid rgba(127,29,29,0.22);
+
+    box-shadow:
+    0 15px 35px rgba(0,0,0,0.25);
+}
+
+/* ROI */
+
+#roiBox{
+
+    position:absolute;
+
+    width:170px;
+
+    height:130px;
+
+    border:3px solid #7f1d1d;
+
+    border-radius:16px;
+
+    top:50%;
+    left:50%;
+
+    transform:translate(-50%,-50%);
+
+    box-shadow:
+    0 0 20px rgba(127,29,29,0.35);
+
+    pointer-events:none;
+}
+
+/* FOCUS */
+
+#focusCircle{
+
+    position:absolute;
+
+    width:42px;
+
+    height:42px;
+
+    border-radius:50%;
+
+    border:2px solid rgba(255,255,255,0.95);
+
+    top:50%;
+    left:50%;
+
+    transform:translate(-50%,-50%);
+
+    box-shadow:
+    0 0 14px rgba(255,255,255,0.25);
+
+    pointer-events:none;
+}
+
+/* TABLE */
+
+.table-wrap{
+    max-height: 60vh;   /* ทำให้สูงประมาณ 60% ของจอ */
+    overflow-y: auto;    /* scroll แนวตั้ง */
+    overflow-x: auto;
+    border-radius:18px;
+}
+
+table{
+    width:100%;
+    min-width:900px; /* เพิ่มจาก 760 → 900 */
+}
+
+th{
+    background: linear-gradient(90deg,
+        var(--r5),
+        var(--r6),
+        var(--r7)
+    );
+    color:white;
+}
+
+th,td{
+
+    padding:10px;
+
+    font-size:12px;
+
+    text-align:center;
+
+    border-bottom:
+    1px solid rgba(120,60,0,0.08);
+}
+
+td{
+
+    color:#4a2500;
+
+    font-weight:500;
+}
+
+tr:hover{
+
+    background:
+    rgba(255,230,120,0.28);
+}
+
+th{
+
+    background:
+    linear-gradient(
+    135deg,
+    #7f1d1d,
+    #991b1b
+    );
+
+    color:white;
+
+    font-weight:700;
+
+    position:sticky;
+
+    top:0;
+}
+
+.color-box{
+
+    width:34px;
+
+    height:22px;
+
+    border-radius:6px;
+
+    margin:auto;
+
+    border:
+    1px solid rgba(255,255,255,0.4);
+}
+
+/* GRAPH */
+
+#chart{
+
+    width:100%;
+
+    height:320px;
+
+    margin-top:12px;
+
+    background:
+    rgba(255,245,200,0.80);
+
+    border-radius:20px;
+
+    border:
+    1px solid rgba(120,60,0,0.10);
+
+    box-shadow:var(--shadow);
+}
+
+#chartTitle{
+
+    text-align:center;
+
+    margin-top:22px;
+
+    font-weight:800;
+
+    font-size:18px;
+
+    color:#5b1600;
+}
+
+/* MOBILE */
+
+@media(max-width:600px){
+
+    body{
+        padding:0 12px 12px;
+    }
+
+    h2{
+        font-size:23px;
+    }
+
+    .dashboard{
+        gap:10px;
+    }
+
+    .card{
+        min-width:108px;
+        padding:11px;
+    }
+
+    .card-value{
+        font-size:19px;
+    }
+
+    .btn{
+        width:100%;
+        margin:5px 0;
+    }
+
+    video{
+        max-width:100%;
+    }
+
+    #roiBox{
+    border:3px solid transparent;
+
+    border-image: linear-gradient(
+        45deg,
+        var(--r1),
+        var(--r3),
+        var(--r4),
+        var(--r5),
+        var(--r6)
+    ) 1;
+
+    box-shadow:0 0 18px rgba(147,197,253,0.4);
+}
+}
+
+</style>
+
+</head><!-- PWA -->
+
+<body>
+
+    <button id="installBtn" class="btn export" style="display:none;">
+📲 ดาวน์โหลดแอป
+</button>
+
+<!-- TOP BAR -->
+<div class="topbar"></div>
+
+<h2>🧪 Color Intensity Analyzer Pro</h2>
+
+<!-- DASHBOARD -->
+
+<div class="dashboard">
+
+    <div class="card">
+
+        <div class="card-title">
+            Intensity
+        </div>
+
+        <div class="card-value" id="intensityBox">
+            0%
+        </div>
+
+    </div>
+
+    <div class="card">
+
+        <div class="card-title">
+            Delta
+        </div>
+
+        <div class="card-value" id="deltaBox">
+            0%
+        </div>
+
+    </div>
+
+    <div class="card">
+
+        <div class="card-title">
+            Live Color
+        </div>
+
+        <div id="liveColor"></div>
+
+        <div class="rgb-live">
+
+            <div class="rgb-item">
+                R: <span id="liveR">0</span>
+            </div>
+
+            <div class="rgb-item">
+                G: <span id="liveG">0</span>
+            </div>
+
+            <div class="rgb-item">
+                B: <span id="liveB">0</span>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- VIDEO -->
+
+<div class="video-wrap">
+
+    <video id="video" autoplay playsinline></video>
+
+    <div id="roiBox"></div>
+
+    <div id="focusCircle"></div>
+
+</div>
+
+<br>
+
+<center>
+
+<button class="btn capture" onclick="capture()">
+📸 Capture
+</button>
+
+<button class="btn export" onclick="exportCSV()">
+📄 Export CSV
+</button>
+
+<button class="btn export" onclick="exportExcel()">
+📊 Export Excel
+</button>
+
+<button class="btn reset" onclick="resetData()">
+🔄 Reset
+</button>
+
+</center>
+
+<canvas id="canvas" style="display:none;"></canvas>
+
+<!-- TABLE -->
+
+<div class="table-wrap">
+
+<table>
+
+<thead>
+
+<tr>
+
+<th>#</th>
+<th>Color</th>
+<th>R</th>
+<th>G</th>
+<th>B</th>
+<th>r'</th>
+<th>g'</th>
+<th>b'</th>
+<th>Intensity</th>
+<th>Δ</th>
+
+</tr>
+
+</thead>
+
+<tbody id="tableBody"></tbody>
+
+</table>
+
+</div>
+
+<!-- GRAPH -->
+
+<div id="chartTitle">
+📊 Intensity Graph
+</div>
+
+<canvas id="chart"></canvas>
+
+<script>
+
+let video=document.getElementById("video");
+let canvas=document.getElementById("canvas");
+let ctx=canvas.getContext("2d");
+
+let chart=document.getElementById("chart");
+let cctx=chart.getContext("2d");
+
+let count=0;
+let lastIntensity=null;
+let history=[];
+
+/* LOAD */
+
+window.onload=()=>{
+
+    let saved=
+    localStorage.getItem("intensityData");
+
+    if(saved){
+
+        let obj=JSON.parse(saved);
+
+        history=obj.history||[];
+        count=obj.count||0;
+        lastIntensity=obj.lastIntensity||0;
+
+        document.getElementById("tableBody")
+        .innerHTML=obj.table||"";
+
+        drawGraph();
+    }
+};
+
+/* SAVE */
+
+function saveData(){
+
+    localStorage.setItem(
+
+        "intensityData",
+
+        JSON.stringify({
+
+            history,
+            count,
+            lastIntensity,
+
+            table:
+            document.getElementById("tableBody")
+            .innerHTML
+        })
+    );
+}
+
+/* CAMERA */
+
+navigator.mediaDevices
+.getUserMedia({
+    video:{
+        facingMode:"environment"
+    }
+})
+.then(s=>video.srcObject=s)
+.catch(()=>alert("camera error"));
+
+/* LIGHT */
+
+function lightIntensity(r,g,b){
+
+    return (
+        0.299*r+
+        0.587*g+
+        0.114*b
+    )/255*100;
+}
+
+/* LIVE RGB */
+
+setInterval(()=>{
+
+    if(!video.videoWidth || !video.videoHeight) return;
+
+    canvas.width=video.videoWidth;
+    canvas.height=video.videoHeight;
+
+    ctx.drawImage(video,0,0);
+
+    let d=ctx.getImageData(
+        canvas.width/2,
+        canvas.height/2,
+        1,
+        1
+    ).data;
+
+    let r=d[0];
+    let g=d[1];
+    let b=d[2];
+
+    document.getElementById("liveR").innerText=r;
+    document.getElementById("liveG").innerText=g;
+    document.getElementById("liveB").innerText=b;
+
+    document.getElementById("liveColor").style.background=
+    `rgb(${r},${g},${b})`;
+
+},300);
+
+/* CAPTURE */
+
+function capture(){
+
+    if (!video.videoWidth) return;
+
+    canvas.width=video.videoWidth;
+    canvas.height=video.videoHeight;
+
+    let vRect=video.getBoundingClientRect();
+
+    let rRect=
+    document.getElementById("roiBox")
+    .getBoundingClientRect();
+
+    let scaleX=
+    video.videoWidth/vRect.width;
+
+    let scaleY=
+    video.videoHeight/vRect.height;
+
+    let x=
+    (rRect.left-vRect.left)*scaleX;
+
+    let y=
+    (rRect.top-vRect.top)*scaleY;
+
+    let w=rRect.width*scaleX;
+    let h=rRect.height*scaleY;
+
+    ctx.drawImage(video,0,0);
+
+    let d=
+    ctx.getImageData(x,y,w,h).data;
+
+    let r=0,g=0,b=0;
+
+    let n=d.length/4;
+
+    for(let i=0;i<d.length;i+=4){
+
+        r+=d[i];
+        g+=d[i+1];
+        b+=d[i+2];
+    }
+
+    r/=n;
+    g/=n;
+    b/=n;
+
+    let sum=r+g+b;
+
+    let r_p=sum?r/sum:0;
+    let g_p=sum?g/sum:0;
+    let b_p=sum?b/sum:0;
+
+    let val=
+    100-lightIntensity(r,g,b);
+
+    let delta=
+    lastIntensity
+    ?Math.abs(val-lastIntensity)
+    :0;
+
+    lastIntensity=val;
+
+    history.push(val);
+
+    if(history.length>120)
+    history.shift();
+
+    drawGraph();
+
+    count++;
+
+    document
+    .getElementById("intensityBox")
+    .innerText=
+    val.toFixed(1)+"%";
+
+    document
+    .getElementById("deltaBox")
+    .innerText=
+    delta.toFixed(1)+"%";
+
+    let row=document.createElement("tr");
+
+    row.innerHTML=`
+
+    <td>${count}</td>
+
+    <td>
+    <div class="color-box"
+    style="background:
+    rgb(${r},${g},${b})"></div>
+    </td>
+
+    <td>${Math.round(r)}</td>
+    <td>${Math.round(g)}</td>
+    <td>${Math.round(b)}</td>
+
+    <td>${r_p.toFixed(3)}</td>
+    <td>${g_p.toFixed(3)}</td>
+    <td>${b_p.toFixed(3)}</td>
+
+    <td>${val.toFixed(2)}%</td>
+    <td>${delta.toFixed(2)}</td>
+    `;
+
+    document
+    .getElementById("tableBody")
+    .appendChild(row);
+
+    saveData();
+}
+
+/* GRAPH */
+
+function drawGraph(){
+
+    chart.width=chart.clientWidth;
+    chart.height=chart.clientHeight;
+
+    let w=chart.width;
+    let h=chart.height;
+
+    cctx.clearRect(0,0,w,h);
+
+    cctx.strokeStyle=
+    "rgba(120,60,0,0.10)";
+
+    cctx.lineWidth=1;
+
+    for(let i=0;i<=10;i++){
+
+        let y=20+(i/10)*(h-50);
+
+        cctx.beginPath();
+
+        cctx.moveTo(55,y);
+        cctx.lineTo(w-10,y);
+
+        cctx.stroke();
+
+        cctx.fillStyle="#7c5a00";
+        cctx.font="10px Arial";
+
+        cctx.fillText(
+            `${100-(i*10)}%`,
+            15,
+            y+3
+        );
+    }
+
+    cctx.strokeStyle="#991b1b";
+    cctx.lineWidth=2;
+
+    cctx.beginPath();
+
+    cctx.moveTo(55,20);
+    cctx.lineTo(55,h-35);
+
+    cctx.stroke();
+
+    cctx.beginPath();
+
+    cctx.moveTo(55,h-35);
+    cctx.lineTo(w-10,h-35);
+
+    cctx.stroke();
+
+    cctx.fillStyle="#5b1600";
+    cctx.font="12px Arial";
+
+    cctx.fillText(
+        "Intensity (%)",
+        5,
+        10
+    );
+
+    cctx.fillText(
+        "Capture Count",
+        w-120,
+        h-10
+    );
+
+    if(history.length===0) return;
+
+    cctx.strokeStyle="#b91c1c";
+    cctx.lineWidth=3;
+
+    cctx.beginPath();
+
+    for(let i=0;i<history.length;i++){
+
+        let x=
+        55+
+        (i/(history.length-1||1))
+        *(w-75);
+
+        let y=
+        (h-35)-
+        (history[i]/100)
+        *(h-60);
+
+        if(i===0)
+        cctx.moveTo(x,y);
+
+        else
+        cctx.lineTo(x,y);
+    }
+
+    cctx.stroke();
+
+    for(let i=0;i<history.length;i++){
+
+        let x=
+        55+
+        (i/(history.length-1||1))
+        *(w-75);
+
+        let y=
+        (h-35)-
+        (history[i]/100)
+        *(h-60);
+
+        cctx.fillStyle="#dc2626";
+
+        cctx.beginPath();
+
+        cctx.arc(
+            x,
+            y,
+            4,
+            0,
+            Math.PI*2
+        );
+
+        cctx.fill();
+
+        cctx.fillStyle="#7f1d1d";
+        cctx.font="10px Arial";
+
+        cctx.fillText(
+            `${history[i].toFixed(0)}%`,
+            x+5,
+            y-8
+        );
+
+        cctx.fillStyle="#7c5a00";
+
+        cctx.fillText(
+            `${i+1}`,
+            x-3,
+            h-18
+        );
+    }
+}
+
+/* EXPORT CSV */
+
+function exportCSV(){
+
+    let rows=
+    document.querySelectorAll("table tr");
+
+    let csv=[];
+
+    csv.push(
+    "Index,R,G,B,r',g',b',Intensity,Delta"
+    );
+
+    for(let i=1;i<rows.length;i++){
+
+        let cols=
+        rows[i].querySelectorAll("td");
+
+        let row=[];
+
+        cols.forEach(c=>
+        row.push(c.innerText));
+
+        csv.push(row.join(","));
+    }
+
+    let blob=new Blob(
+        [csv.join("\n")],
+        {type:"text/csv"}
+    );
+
+    let url=
+    URL.createObjectURL(blob);
+
+    let a=document.createElement("a");
+
+    a.href=url;
+
+    a.download=
+    "intensity_data.csv";
+
+    a.click();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/* EXPORT EXCEL */
+
+function exportExcel(){
+
+    let table=
+    document.querySelector("table");
+
+    let wb=
+    XLSX.utils.table_to_book(
+        table,
+        {
+            sheet:"IntensityData"
+        }
+    );
+
+    XLSX.writeFile(
+        wb,
+        "intensity_data.xlsx"
+    );
+}
+
+/* RESET */
+
+function resetData(){
+
+    localStorage.removeItem(
+        "intensityData"
+    );
+
+    document
+    .getElementById("tableBody")
+    .innerHTML="";
+
+    history=[];
+
+    count=0;
+
+    lastIntensity=null;
+
+    drawGraph();
+
+    document
+    .getElementById("intensityBox")
+    .innerText="0%";
+
+    document
+    .getElementById("deltaBox")
+    .innerText="0%";
+}
+
+window.addEventListener("load", () => {
+    if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("sw.js")
+        .then(reg => console.log("SW OK:", reg.scope))
+        .catch(err => console.log("SW FAIL:", err));
+    }
+});
+
+let deferredPrompt;
+const installBtn = document.getElementById("installBtn");
+
+window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    installBtn.style.display = "inline-block";
+});
+
+installBtn.addEventListener("click", async () => {
+    if (!deferredPrompt) return;
+
+    deferredPrompt.prompt();
+    const choice = await deferredPrompt.userChoice;
+
+    deferredPrompt = null;
+    installBtn.style.display = "none";
+});
+
+</script>
+
+</body>
+</html>
